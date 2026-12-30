@@ -3,10 +3,17 @@ import { computed, ref } from 'vue'
 import { useQuasar } from 'quasar'
 import { storeToRefs } from 'pinia'
 import { useStudentsStore } from '@/stores/students.js'
+import StudentsLoadState from '@/components/StudentsLoadState.vue'
 
 const $q = useQuasar()
 const studentsStore = useStudentsStore()
-const { students } = storeToRefs(studentsStore)
+const { students, loading, loaded, saving } = storeToRefs(studentsStore)
+
+const addDialogOpen = ref(false)
+const name = ref('')
+const group = ref('')
+const draftGrade = ref(null)
+const saveError = ref('')
 
 const search = ref('')
 const filteredStudents = computed(() => {
@@ -42,23 +49,81 @@ function editGrade(student) {
       type: 'text',
     },
     cancel: true,
-  }).onOk((value) => {
+  }).onOk(async (value) => {
     const input = String(value ?? '').trim()
     const grade = Number(input)
 
-    if (!input || !studentsStore.setGrade(student.id, grade)) {
+    if (!input || !Number.isFinite(grade) || grade < 0 || grade > 100) {
       $q.notify({ type: 'negative', message: 'Введите число от 0 до 100' })
       return
     }
 
-    $q.notify({ type: 'positive', message: 'Оценка обновлена' })
+    const saved = await studentsStore.setGrade(student.id, grade)
+    $q.notify({
+      type: saved ? 'positive' : 'negative',
+      message: saved ? 'Оценка обновлена' : 'Не удалось сохранить оценку',
+    })
+  })
+}
+
+function openAddDialog() {
+  name.value = ''
+  group.value = ''
+  draftGrade.value = null
+  saveError.value = ''
+  addDialogOpen.value = true
+}
+
+async function saveStudent() {
+  saveError.value = ''
+  const saved = await studentsStore.addStudent({
+    name: name.value.trim(),
+    group: group.value.trim(),
+    grade: Number(draftGrade.value),
+    addedAt: new Date().toISOString().slice(0, 10),
+  })
+
+  if (!saved) {
+    saveError.value = 'Не удалось сохранить студента. Повторите попытку.'
+    $q.notify({ type: 'negative', message: saveError.value })
+    return
+  }
+
+  addDialogOpen.value = false
+  $q.notify({ type: 'positive', message: 'Студент добавлен' })
+  if (!loaded.value) await studentsStore.loadStudents()
+}
+
+function confirmRemoval(student) {
+  $q.dialog({
+    title: 'Удалить студента?',
+    message: `«${student.name}» будет удалён из списка.`,
+    cancel: true,
+  }).onOk(async () => {
+    const removed = await studentsStore.removeStudent(student.id)
+    $q.notify({
+      type: removed ? 'positive' : 'negative',
+      message: removed ? 'Студент удалён' : 'Не удалось удалить студента',
+    })
   })
 }
 </script>
 
 <template>
   <q-page padding>
+    <q-btn
+      class="q-mb-md"
+      color="primary"
+      icon="add"
+      label="Добавить студента"
+      no-caps
+      :disable="saving || loading"
+      @click="openAddDialog"
+    />
+    <StudentsLoadState class="q-mb-md" />
+
     <q-input
+      v-if="loaded"
       v-model="search"
       class="q-mb-md"
       label="Поиск по имени"
@@ -67,6 +132,7 @@ function editGrade(student) {
     />
 
     <q-table
+      v-if="loaded"
       v-model:pagination="pagination"
       title="Студенты"
       :rows="filteredStudents"
@@ -90,10 +156,65 @@ function editGrade(student) {
             dense
             icon="grade"
             aria-label="Изменить оценку"
+            :disable="saving || loading"
             @click="editGrade(props.row)"
+          />
+          <q-btn
+            flat
+            round
+            dense
+            icon="delete"
+            color="negative"
+            aria-label="Удалить студента"
+            :disable="saving || loading"
+            @click="confirmRemoval(props.row)"
           />
         </q-td>
       </template>
     </q-table>
+    <q-dialog v-model="addDialogOpen" :persistent="saving">
+      <q-card style="width: 420px; max-width: 90vw">
+        <q-card-section class="text-h6">Добавить студента</q-card-section>
+
+        <q-form @submit="saveStudent">
+          <q-card-section>
+            <q-input
+              v-model="name"
+              label="Имя"
+              outlined
+              :rules="[(value) => !!value.trim() || 'Введите имя']"
+            />
+            <q-input
+              v-model="group"
+              label="Группа"
+              outlined
+              :rules="[(value) => !!value.trim() || 'Введите группу']"
+            />
+            <q-input
+              v-model.number="draftGrade"
+              type="number"
+              label="Оценка"
+              min="0"
+              max="100"
+              step="any"
+              outlined
+              :rules="[
+                (value) =>
+                  (value != null && value !== '' && Number(value) >= 0 && Number(value) <= 100) ||
+                  'Введите оценку от 0 до 100',
+              ]"
+            />
+            <q-banner v-if="saveError" class="bg-red-1 text-negative" role="alert">
+              {{ saveError }}
+            </q-banner>
+          </q-card-section>
+
+          <q-card-actions align="right">
+            <q-btn v-close-popup flat label="Отмена" :disable="saving" />
+            <q-btn color="primary" type="submit" label="Сохранить" :loading="saving" />
+          </q-card-actions>
+        </q-form>
+      </q-card>
+    </q-dialog>
   </q-page>
 </template>

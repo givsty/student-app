@@ -9,10 +9,12 @@
   "scripts": {
     "dev": "quasar dev",
     "build": "quasar build",
-    "postinstall": "quasar prepare --silent"
+    "postinstall": "quasar prepare --silent",
+    "api": "json-server --watch db.json --port 3001"
   },
   "dependencies": {
     "@quasar/extras": "^2.1.0",
+    "axios": "^1.23.0",
     "pinia": "^4.1.1",
     "quasar": "^2.36.0",
     "vue": "^3.5.22",
@@ -21,6 +23,7 @@
   "devDependencies": {
     "@quasar/app-vite": "^3.10.4",
     "autoprefixer": "^10.4.27",
+    "json-server": "0.17.4",
     "postcss": "^8.5.8"
   },
   "keywords": [

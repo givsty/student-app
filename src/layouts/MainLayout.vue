@@ -49,8 +49,12 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import EssentialLink from '@/components/EssentialLink.vue'
+import { useStudentsStore } from '@/stores/students.js'
+
+const studentsStore = useStudentsStore()
+onMounted(() => studentsStore.loadStudents())
 
 
 const pages = [

@@ -1,24 +1,31 @@
-# Student Management (student-quasar)
+# Student Management
 
-## Install the dependencies
+Учебное приложение на Vue, Quasar и Pinia. На главной странице отображается статистика студентов, в таблице можно искать, добавлять и удалять записи, а в деталях — повышать оценку.
 
-```bash
-pnpm install
-# or: yarn/npm/bun install
-```
+## Запуск
 
-### Start the app in development mode (HMR, error reporting, etc.)
+Используйте Node.js 22.22.0 или новее в ветке 22 либо Node.js 24.
 
 ```bash
-quasar dev
+npm install
 ```
 
-### Build the app for production
+В первом терминале запустите JSON Server с тестовыми данными из `db.json`:
 
 ```bash
-quasar build
+npm run api
 ```
 
-### Customize the configuration
+Во втором терминале запустите Quasar:
 
-See [Configuring quasar.config.js](https://v2.quasar.dev/quasar-cli-vite/quasar-config-file).
+```bash
+npm run dev
+```
+
+Откройте адрес из вывода Quasar. API студентов доступен на порту 3001. Для сборки запустите `npm run build`.
+
+## Демонстрация
+
+Откройте «Студенты», добавьте вымышленного студента и зайдите в его детали. Повышение оценки на 5 ограничено 100. После возврата к списку и обновления страницы оценка должна сохраниться.
+
+Чтобы проверить обработку ошибок, остановите JSON Server. Попробуйте сохранить нового студента: окно должно остаться открытым с заполненными полями. Запустите API снова и повторите сохранение. Ошибку загрузки можно проверить, обновив страницу с остановленным API и затем нажав «Повторить загрузку».

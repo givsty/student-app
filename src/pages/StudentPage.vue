@@ -1,13 +1,16 @@
 <script setup>
 import { computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useQuasar } from 'quasar'
+import StudentsLoadState from '@/components/StudentsLoadState.vue'
 import { storeToRefs } from 'pinia'
 import { PASS_GRADE, useStudentsStore } from '@/stores/students.js'
 
+const $q = useQuasar()
 const route = useRoute()
 const router = useRouter()
 const studentsStore = useStudentsStore()
-const { students } = storeToRefs(studentsStore)
+const { students, loading, loaded, loadError, saving } = storeToRefs(studentsStore)
 const studentIndex = computed(() =>
   students.value.findIndex(({ id }) => String(id) === route.params.id),
 )
@@ -29,10 +32,18 @@ function goToStudent(target) {
   router.push({ name: 'student-details', params: { id: target.id } })
 }
 
+async function raiseGrade() {
+  const saved = await studentsStore.increaseGrade(student.value.id)
+  $q.notify({
+    type: saved ? 'positive' : 'negative',
+    message: saved ? 'Оценка обновлена' : 'Не удалось сохранить оценку',
+  })
+}
+
 watch(
-  [() => route.params.id, student],
-  ([id, currentStudent], _, onCleanup) => {
-    if (!id || currentStudent) return
+  [() => route.params.id, student, loaded, loading, loadError],
+  ([id, currentStudent, hasLoaded, isLoading, error], _, onCleanup) => {
+    if (!id || currentStudent || !hasLoaded || isLoading || error) return
 
     const timeout = setTimeout(goToStudents, 3000)
     onCleanup(() => clearTimeout(timeout))
@@ -43,6 +54,7 @@ watch(
 
 <template>
   <q-page padding>
+    <StudentsLoadState v-if="loading || !loaded || loadError" class="q-mb-md" />
     <q-card v-if="student" flat bordered>
       <q-card-section>
         <h1 class="text-h5 q-mt-none q-mb-md">{{ student.name }}</h1>
@@ -57,8 +69,9 @@ watch(
           color="primary"
           no-caps
           label="Повысить оценку на 5"
-          :disable="student.grade >= 100"
-          @click="studentsStore.increaseGrade(student.id)"
+          :disable="student.grade >= 100 || loading"
+          :loading="saving"
+          @click="raiseGrade"
         />
         <q-btn
           flat
@@ -77,7 +90,7 @@ watch(
       </q-card-actions>
     </q-card>
 
-    <q-banner v-else class="bg-red-1 text-negative" role="alert">
+    <q-banner v-else-if="loaded && !loading && !loadError" class="bg-red-1 text-negative" role="alert">
       Студент не найден. Через 3 секунды откроется список студентов.
     </q-banner>
 
