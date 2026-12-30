@@ -36,6 +36,12 @@
           :key="link.label"
           v-bind="link"
         />
+        <q-item to="/contacts" exact>
+          <q-item-section avatar>
+            <q-icon name="contacts" />
+          </q-item-section>
+          <q-item-section>Контакты</q-item-section>
+      </q-item>
       </q-list>
     </q-drawer>
 
