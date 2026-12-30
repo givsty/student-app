@@ -40,6 +40,26 @@ function addShoppingItem() {
 function removeShoppingItem(id) {
   shoppingItems.value = shoppingItems.value.filter((item) => item.id !== id)
 }
+const courses = [
+  { id: 1, title: 'Основы Vue', category: 'Программирование' },
+  { id: 2, title: 'Дизайн интерфейсов', category: 'Дизайн' },
+  { id: 3, title: 'Анализ данных', category: 'Данные' },
+]
+
+const courseQuery = ref('')
+const courseCategory = ref('')
+
+const filteredCourses = computed(() => {
+  const query = courseQuery.value.trim().toLowerCase()
+
+  return courses.filter((item) => {
+    const matchesTitle = item.title.toLowerCase().includes(query)
+    const matchesCategory =
+      courseCategory.value === '' || item.category === courseCategory.value
+
+    return matchesTitle && matchesCategory
+  })
+})
 </script>
 
 <template>
@@ -114,6 +134,31 @@ function removeShoppingItem(id) {
     <li v-for="item in shoppingItems" :key="item.id">
       {{ item.name }}
       <button type="button" @click="removeShoppingItem(item.id)">Удалить</button>
+    </li>
+  </ul>
+</section>
+<section>
+  <h2>Каталог курсов</h2>
+
+  <label>
+    Поиск по названию
+    <input v-model="courseQuery" type="search" />
+  </label>
+
+  <label>
+    Категория
+    <select v-model="courseCategory">
+      <option value="">Все</option>
+      <option value="Программирование">Программирование</option>
+      <option value="Дизайн">Дизайн</option>
+      <option value="Данные">Данные</option>
+    </select>
+  </label>
+
+  <p v-if="filteredCourses.length === 0">Курсы не найдены</p>
+  <ul v-else>
+    <li v-for="item in filteredCourses" :key="item.id">
+      {{ item.title }} — {{ item.category }}
     </li>
   </ul>
 </section>
