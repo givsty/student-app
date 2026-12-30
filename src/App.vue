@@ -19,6 +19,8 @@ function increase() {
 function decrease() {
   count.value = Math.max(0, count.value - step.value)
 }
+const username = ref('')
+const nameLength = computed(() => username.value.length)
 </script>
 
 <template>
@@ -44,6 +46,19 @@ function decrease() {
         </button>
       </div>
     </section>
+    <section>
+        <label>
+            Имя пользователя
+            <input v-model="username" type="text" />
+        </label>
+
+        <p>Привет, {{ username || 'гость' }}!</p>
+        <p :class="{ 'name-length-warning': nameLength >= 12 }">
+            Символов: {{ nameLength }}
+        </p>
+
+        <button type="button" :disabled="nameLength < 4">Регистрация</button>
+    </section>
   </main>
 </template>
 
@@ -63,5 +78,9 @@ main,
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+.name-length-warning {
+  color: #c62828;
 }
 </style>
