@@ -1,9 +1,12 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useQuasar } from 'quasar'
-import { students } from '@/data/students.js'
+import { storeToRefs } from 'pinia'
+import { useStudentsStore } from '@/stores/students.js'
 
 const $q = useQuasar()
+const studentsStore = useStudentsStore()
+const { students } = storeToRefs(studentsStore)
 
 const search = ref('')
 const filteredStudents = computed(() => {
@@ -43,12 +46,11 @@ function editGrade(student) {
     const input = String(value ?? '').trim()
     const grade = Number(input)
 
-    if (!input || !Number.isFinite(grade) || grade < 0 || grade > 100) {
+    if (!input || !studentsStore.setGrade(student.id, grade)) {
       $q.notify({ type: 'negative', message: 'Введите число от 0 до 100' })
       return
     }
 
-    student.grade = grade
     $q.notify({ type: 'positive', message: 'Оценка обновлена' })
   })
 }

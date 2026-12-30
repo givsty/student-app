@@ -1,15 +1,18 @@
 <script setup>
 import { computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { students } from '@/data/students.js'
+import { storeToRefs } from 'pinia'
+import { PASS_GRADE, useStudentsStore } from '@/stores/students.js'
 
 const route = useRoute()
 const router = useRouter()
+const studentsStore = useStudentsStore()
+const { students } = storeToRefs(studentsStore)
 const studentIndex = computed(() =>
   students.value.findIndex(({ id }) => String(id) === route.params.id),
 )
 const student = computed(() => students.value[studentIndex.value])
-const passed = computed(() => (student.value?.grade ?? 0) >= 60)
+const passed = computed(() => (student.value?.grade ?? 0) >= PASS_GRADE)
 
 const previousStudent = computed(() => students.value[studentIndex.value - 1])
 const nextStudent = computed(() =>
@@ -50,6 +53,13 @@ watch(
       </q-card-section>
 
       <q-card-actions>
+        <q-btn
+          color="primary"
+          no-caps
+          label="Повысить оценку на 5"
+          :disable="student.grade >= 100"
+          @click="studentsStore.increaseGrade(student.id)"
+        />
         <q-btn
           flat
           no-caps
