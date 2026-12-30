@@ -2,6 +2,7 @@
 import GreetingCard from './components/GreetingCard.vue'
 import { computed, ref } from 'vue'
 import CounterButton from './components/CounterButton.vue'
+import InfoBox from './components/InfoBox.vue'
 
 const appleCount = ref(0)
 const pearCount = ref(0)
@@ -14,6 +15,20 @@ const people = [
 </script>
 
 <template>
+        <InfoBox>
+    <p>Этот блок использует заголовок по умолчанию.</p>
+    </InfoBox>
+
+    <InfoBox>
+    <template #header>Расписание</template>
+    <p>Занятие начинается в 10:00.</p>
+    </InfoBox>
+
+    <InfoBox>
+    <template #header>Практика</template>
+    <p>Сегодня разбираем слоты Vue.</p>
+    <template #footer>Занятие 3</template>
+    </InfoBox>
     <section>
   <h2>Счётчики фруктов</h2>
 
