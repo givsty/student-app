@@ -1,6 +1,11 @@
 <script setup>
 import GreetingCard from './components/GreetingCard.vue'
+import { computed, ref } from 'vue'
+import CounterButton from './components/CounterButton.vue'
 
+const appleCount = ref(0)
+const pearCount = ref(0)
+const fruitTotal = computed(() => appleCount.value + pearCount.value)
 const people = [
   { id: 1, name: 'Анна', age: 20, role: 'Староста' },
   { id: 2, name: 'Борис', age: 21, role: 'Наставник' },
@@ -9,6 +14,14 @@ const people = [
 </script>
 
 <template>
+    <section>
+  <h2>Счётчики фруктов</h2>
+
+  <CounterButton label="Яблоки" :step="5" @change="appleCount = $event" />
+  <CounterButton label="Груши" :step="5" @change="pearCount = $event" />
+
+  <p>Всего: {{ fruitTotal }}</p>
+</section>
   <main>
     <h2>Карточки приветствия</h2>
 
