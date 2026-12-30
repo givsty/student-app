@@ -1,5 +1,8 @@
 <script setup>
 import { ref } from 'vue'
+import { useQuasar } from 'quasar'
+
+const $q = useQuasar()
 
 const students = ref([
   { id: 1, name: 'Анна', grade: 75, group: 'БИВ-24-02', addedAt: '2026-09-10' },
@@ -17,12 +20,36 @@ const columns = [
     field: 'addedAt',
     format: (value) => value.split('-').reverse().join('.'),
   },
+  { name: 'actions', label: 'Действия', field: () => '', align: 'right' },
 ]
 
 const pagination = ref({
   sortBy: 'grade',
   descending: true,
 })
+
+function editGrade(student) {
+  $q.dialog({
+    title: 'Изменить оценку',
+    message: `Студент: ${student.name}`,
+    prompt: {
+      model: String(student.grade),
+      type: 'text',
+    },
+    cancel: true,
+  }).onOk((value) => {
+    const input = String(value ?? '').trim()
+    const grade = Number(input)
+
+    if (!input || !Number.isFinite(grade) || grade < 0 || grade > 100) {
+      $q.notify({ type: 'negative', message: 'Введите число от 0 до 100' })
+      return
+    }
+
+    student.grade = grade
+    $q.notify({ type: 'positive', message: 'Оценка обновлена' })
+  })
+}
 </script>
 
 <template>
@@ -33,6 +60,19 @@ const pagination = ref({
       :rows="students"
       :columns="columns"
       row-key="id"
-    />
+    >
+      <template #body-cell-actions="props">
+        <q-td :props="props">
+          <q-btn
+            flat
+            round
+            dense
+            icon="grade"
+            aria-label="Изменить оценку"
+            @click="editGrade(props.row)"
+          />
+        </q-td>
+      </template>
+    </q-table>
   </q-page>
 </template>
