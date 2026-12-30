@@ -12,6 +12,35 @@ const people = [
   { id: 2, name: 'Борис', age: 21, role: 'Наставник' },
   { id: 3, name: 'Вера' },
 ]
+import TodoItem from './components/TodoItem.vue'
+import { useLocalStorage } from './composables/useLocalStorage.js'
+
+const todos = useLocalStorage('student-app-todos', [])
+const todoTitle = ref('')
+
+const remainingTodos = computed(() => todos.value.filter((todo) => !todo.done).length)
+const hasCompletedTodos = computed(() => todos.value.some((todo) => todo.done))
+
+function addTodo() {
+  const title = todoTitle.value.trim()
+  if (!title) return
+
+  todos.value.push({ id: crypto.randomUUID(), title, done: false })
+  todoTitle.value = ''
+}
+
+function toggleTodo(id) {
+  const todo = todos.value.find((item) => item.id === id)
+  if (todo) todo.done = !todo.done
+}
+
+function removeTodo(id) {
+  todos.value = todos.value.filter((todo) => todo.id !== id)
+}
+
+function clearCompletedTodos() {
+  todos.value = todos.value.filter((todo) => !todo.done)
+}
 </script>
 
 <template>
@@ -48,6 +77,34 @@ const people = [
         :role="person.role"
     />
   </main>
+
+  <section>
+  <h2>Список задач</h2>
+
+  <form @submit.prevent="addTodo">
+    <label>
+      Новая задача
+      <input v-model="todoTitle" type="text" />
+    </label>
+    <button type="submit">Добавить</button>
+  </form>
+
+  <p>Осталось: {{ remainingTodos }}</p>
+
+  <ul>
+    <TodoItem
+      v-for="todo in todos"
+      :key="todo.id"
+      :todo="todo"
+      @toggle="toggleTodo"
+      @remove="removeTodo"
+    />
+  </ul>
+
+  <button v-if="hasCompletedTodos" type="button" @click="clearCompletedTodos">
+    Очистить выполненные
+  </button>
+</section>
 </template>
 
 <style scoped>
