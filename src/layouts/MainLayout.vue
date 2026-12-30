@@ -52,12 +52,14 @@
 import { ref } from 'vue'
 import EssentialLink from '@/components/EssentialLink.vue'
 
+
 const pages = [
   { to: '/', label: 'Главная', icon: 'home' },
   { to: '/students', label: 'Студенты', icon: 'school' },
   { to: '/books', label: 'Каталог книг', icon: 'menu_book' },
   { to: '/contacts', label: 'Контакты', icon: 'contacts' },
-  { to: '/second', label: 'Вторая страница', icon: 'article' }
+  { to: '/second', label: 'Вторая страница', icon: 'article' },
+  { to: '/about', label: 'О курсе', icon: 'info' },
 ]
 
 const linksList = [
