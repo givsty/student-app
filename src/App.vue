@@ -21,6 +21,8 @@ function decrease() {
 }
 const username = ref('')
 const nameLength = computed(() => username.value.length)
+const toggleTheme =  ref(false)
+
 </script>
 
 <template>
@@ -59,6 +61,11 @@ const nameLength = computed(() => username.value.length)
 
         <button type="button" :disabled="nameLength < 4">Регистрация</button>
     </section>
+    <section class="theme-preview" :class="{ 'theme-preview--dark': toggleTheme }">
+        <button type="button" @click="toggleTheme = !toggleTheme">
+        {{ toggleTheme ? 'Включить светлый режим' : 'Включить тёмный режим' }}
+        </button>
+    </section>
   </main>
 </template>
 
@@ -82,5 +89,16 @@ main,
 
 .name-length-warning {
   color: #c62828;
+}
+
+.theme-preview {
+  padding: 1rem;
+  background-color: #f1f5f9;
+  color: #172033;
+}
+
+.theme-preview--dark {
+  background-color: #172033;
+  color: #f1f5f9;
 }
 </style>
