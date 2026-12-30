@@ -60,6 +60,32 @@ const filteredCourses = computed(() => {
     return matchesTitle && matchesCategory
   })
 })
+const students = ref([
+  { id: 1, name: 'Анна', score: 55 },
+  { id: 2, name: 'Борис', score: 75 },
+  { id: 3, name: 'Вера', score: 90 },
+])
+
+const gradeStats = computed(() => {
+  const scores = students.value.map((student) => student.score)
+
+  if (scores.length === 0) {
+    return { max: '—', min: '—', average: '—', passed: 0 }
+  }
+
+  const total = scores.reduce((sum, score) => sum + score, 0)
+
+  return {
+    max: Math.max(...scores),
+    min: Math.min(...scores),
+    average: (total / scores.length).toFixed(1),
+    passed: scores.filter((score) => score >= 60).length,
+  }
+})
+
+const changeStudentScore = (student, delta) => {
+  student.score = Math.max(0, Math.min(100, student.score + delta))
+}
 </script>
 
 <template>
@@ -159,6 +185,22 @@ const filteredCourses = computed(() => {
   <ul v-else>
     <li v-for="item in filteredCourses" :key="item.id">
       {{ item.title }} — {{ item.category }}
+    </li>
+  </ul>
+</section>
+<section>
+  <h2>Статистика оценок</h2>
+
+  <p>Максимум: {{ gradeStats.max }}</p>
+  <p>Минимум: {{ gradeStats.min }}</p>
+  <p>Средняя: {{ gradeStats.average }}</p>
+  <p>Сдали: {{ gradeStats.passed }}</p>
+
+  <ul>
+    <li v-for="student in students" :key="student.id">
+      {{ student.name }} — {{ student.score }}
+      <button type="button" @click="changeStudentScore(student, 5)">+5</button>
+      <button type="button" @click="changeStudentScore(student, -5)">−5</button>
     </li>
   </ul>
 </section>
