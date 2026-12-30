@@ -7,7 +7,7 @@ const { loading, loaded, loadError, saving } = storeToRefs(studentsStore)
 </script>
 
 <template>
-  <q-banner v-if="loadError" class="bg-red-1 text-negative" role="alert">
+  <q-banner v-if="loadError" class="student-error-banner" role="alert">
     {{ loadError }}
     <template #action>
       <q-btn

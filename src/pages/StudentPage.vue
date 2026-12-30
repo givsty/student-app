@@ -62,7 +62,7 @@ watch(
         <p v-if="student.leaveEnd">Окончание отпуска: {{ student.leaveEnd }}</p>
         <p v-if="student.expulsionReason">Причина отчисления: {{ student.expulsionReason }}</p>
         <p>Оценка: {{ student.grade }}</p>
-        <q-badge :color="passed ? 'positive' : 'negative'">
+        <q-badge :text-color="passed ? 'black' : 'white'" :color="passed ? 'positive' : 'negative'">
           {{ passed ? 'Сдал' : 'Не сдал' }}
         </q-badge>
       </q-card-section>
@@ -93,7 +93,7 @@ watch(
       </q-card-actions>
     </q-card>
 
-    <q-banner v-else-if="loaded && !loading && !loadError" class="bg-red-1 text-negative" role="alert">
+    <q-banner v-else-if="loaded && !loading && !loadError" class="student-error-banner" role="alert">
       Студент не найден. Через 3 секунды откроется список студентов.
     </q-banner>
 

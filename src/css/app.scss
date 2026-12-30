@@ -1,1 +1,24 @@
-// app global css
+.student-error-banner {
+  background: #ffebee;
+  color: #861827;
+}
+
+.body--dark {
+  color-scheme: dark;
+
+  .student-error-banner {
+    background: #44242a;
+    color: #ffd9df;
+  }
+
+  .text-negative,
+  .q-field--error .q-field__bottom {
+    color: #ffacb5 !important;
+  }
+
+  .q-btn--flat.text-primary,
+  .q-stepper__tab--active,
+  .q-stepper__tab--done {
+    color: #91caff !important;
+  }
+}

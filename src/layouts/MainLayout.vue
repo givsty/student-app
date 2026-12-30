@@ -37,6 +37,13 @@
           <q-item-section>{{ page.label }}</q-item-section>
         </q-item>
 
+        <q-item>
+          <q-item-section>
+            <q-select v-model="theme.mode" label="Тема оформления" outlined dense
+              :options="themes" emit-value map-options />
+          </q-item-section>
+        </q-item>
+
         <q-item-label header>Ссылки Quasar</q-item-label>
         <EssentialLink
           v-for="link in linksList"
@@ -53,12 +60,19 @@
 </template>
 
 <script setup>
+import { useThemeStore } from '@/stores/theme.js'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth.js'
 import { watch, ref } from 'vue'
 import EssentialLink from '@/components/EssentialLink.vue'
 import { useStudentsStore } from '@/stores/students.js'
 
+const theme = useThemeStore()
+const themes = [
+  { label: 'Как в системе', value: 'auto' },
+  { label: 'Светлая', value: 'light' },
+  { label: 'Тёмная', value: 'dark' },
+]
 const studentsStore = useStudentsStore()
 const auth = useAuthStore()
 const router = useRouter()
