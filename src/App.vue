@@ -22,7 +22,7 @@ function decrease() {
 const username = ref('')
 const nameLength = computed(() => username.value.length)
 const toggleTheme =  ref(false)
-
+const score = ref(null)
 </script>
 
 <template>
@@ -65,6 +65,19 @@ const toggleTheme =  ref(false)
         <button type="button" @click="toggleTheme = !toggleTheme">
         {{ toggleTheme ? 'Включить светлый режим' : 'Включить тёмный режим' }}
         </button>
+    </section>
+    <section>
+        <label>
+            Оценка
+            <input v-model.number="score" type="number" />
+        </label>
+
+        <p v-if="score === null || score === ''">Введите оценку</p>
+        <p v-else-if="score < 0 || score > 100">Ошибка: число от 0 до 100</p>
+        <p v-else-if="score >= 90">Отлично</p>
+        <p v-else-if="score >= 75">Хорошо</p>
+        <p v-else-if="score >= 60">Удовлетворительно</p>
+        <p v-else>Не сдал</p>
     </section>
   </main>
 </template>
