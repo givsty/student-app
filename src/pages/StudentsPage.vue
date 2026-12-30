@@ -1,9 +1,16 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useQuasar } from 'quasar'
 import { students } from '@/data/students.js'
 
 const $q = useQuasar()
+
+const search = ref('')
+const filteredStudents = computed(() => {
+  const keyword = (search.value ?? '').trim().toLowerCase()
+
+  return students.value.filter((student) => student.name.toLowerCase().includes(keyword))
+})
 
 const columns = [
   { name: 'name', label: 'Имя', field: 'name', align: 'left' },
@@ -49,10 +56,19 @@ function editGrade(student) {
 
 <template>
   <q-page padding>
+    <q-input
+      v-model="search"
+      class="q-mb-md"
+      label="Поиск по имени"
+      outlined
+      clearable
+    />
+
     <q-table
       v-model:pagination="pagination"
       title="Студенты"
-      :rows="students"
+      :rows="filteredStudents"
+      no-data-label="Студенты не найдены"
       :columns="columns"
       row-key="id"
     >
