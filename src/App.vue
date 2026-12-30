@@ -23,6 +23,23 @@ const username = ref('')
 const nameLength = computed(() => username.value.length)
 const toggleTheme =  ref(false)
 const score = ref(null)
+const shoppingName = ref('')
+const shoppingItems = ref([])
+const shoppingCount = computed(() => shoppingItems.value.length)
+
+let nextShoppingId = 1
+
+function addShoppingItem() {
+  const name = shoppingName.value.trim()
+  if (!name) return
+
+  shoppingItems.value.push({ id: nextShoppingId++, name })
+  shoppingName.value = ''
+}
+
+function removeShoppingItem(id) {
+  shoppingItems.value = shoppingItems.value.filter((item) => item.id !== id)
+}
 </script>
 
 <template>
@@ -79,6 +96,27 @@ const score = ref(null)
         <p v-else-if="score >= 60">Удовлетворительно</p>
         <p v-else>Не сдал</p>
     </section>
+    <section>
+  <h2>Список покупок</h2>
+
+  <form @submit.prevent="addShoppingItem">
+    <label>
+      Покупка
+      <input v-model="shoppingName" type="text" />
+    </label>
+    <button type="submit">Добавить</button>
+  </form>
+
+  <p>Покупок: {{ shoppingCount }}</p>
+
+  <p v-if="shoppingCount === 0">Список пуст</p>
+  <ul v-else>
+    <li v-for="item in shoppingItems" :key="item.id">
+      {{ item.name }}
+      <button type="button" @click="removeShoppingItem(item.id)">Удалить</button>
+    </li>
+  </ul>
+</section>
   </main>
 </template>
 
