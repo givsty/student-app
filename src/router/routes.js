@@ -3,13 +3,14 @@ const routes = [
     path: '/',
     component: () => import('@/layouts/MainLayout.vue'),
     children: [
-      { path: '', name: 'home', component: () => import('@/pages/IndexPage.vue') },
+      { path: 'login', name: 'login', component: () => import('@/pages/LoginPage.vue') },
+      { path: '', name: 'home', meta: { requiresAuth: true }, component: () => import('@/pages/IndexPage.vue') },
       { path: 'second', component: () => import('@/pages/SecondPage.vue') },
       { path: 'contacts', component: () => import('@/pages/ContactPage.vue') },
-      { path: 'students', name: 'students', component: () => import('@/pages/StudentsPage.vue') },
+      { path: 'students', name: 'students', meta: { requiresAuth: true }, component: () => import('@/pages/StudentsPage.vue') },
       {
         path: 'students/:id',
-        name: 'student-details',
+        name: 'student-details', meta: { requiresAuth: true },
         component: () => import('@/pages/StudentPage.vue'),
       },
       { path: 'about', component: () => import('@/pages/AboutPage.vue') },

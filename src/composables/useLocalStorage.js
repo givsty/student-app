@@ -13,7 +13,11 @@ export function useLocalStorage(key, defaultValue) {
   }
 
   watch(data, (value) => {
-    localStorage.setItem(key, JSON.stringify(value))
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch (error) {
+      console.warn('Не удалось сохранить данные в localStorage', error)
+    }
   }, { deep: true })
 
   return data

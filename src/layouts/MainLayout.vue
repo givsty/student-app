@@ -15,7 +15,11 @@
           Quasar App
         </q-toolbar-title>
 
-        <div>Quasar v{{ $q.version }}</div>
+        <template v-if="auth.isAuthenticated">
+          <span>{{ auth.user.name }}</span>
+          <q-btn flat label="Выйти" @click="logout" />
+        </template>
+        <q-btn v-else-if="$route.name !== 'login'" flat label="Войти" :to="{ name: 'login' }" />
       </q-toolbar>
     </q-header>
 
@@ -49,12 +53,23 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth.js'
+import { watch, ref } from 'vue'
 import EssentialLink from '@/components/EssentialLink.vue'
 import { useStudentsStore } from '@/stores/students.js'
 
 const studentsStore = useStudentsStore()
-onMounted(() => studentsStore.loadStudents())
+const auth = useAuthStore()
+const router = useRouter()
+watch(() => auth.isAuthenticated, signedIn => {
+  if (signedIn) studentsStore.loadStudents()
+}, { immediate: true })
+
+function logout() {
+  auth.logout()
+  router.replace({ name: 'login' })
+}
 
 
 const pages = [

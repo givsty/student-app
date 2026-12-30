@@ -1,9 +1,4 @@
-import axios from 'axios'
-
-const api = axios.create({
-  baseURL: import.meta.env?.DEV ? '/api' : 'http://localhost:3001',
-  timeout: 5000,
-})
+import { api } from './api.js'
 
 export async function getStudents() {
   const { data } = await api.get('/students')

@@ -12,6 +12,9 @@ const { students, loading, loaded, saving } = storeToRefs(studentsStore)
 const addDialogOpen = ref(false)
 const name = ref('')
 const group = ref('')
+const status = ref('Активен')
+const leaveEnd = ref('')
+const expulsionReason = ref('')
 const draftGrade = ref(null)
 const saveError = ref('')
 
@@ -69,6 +72,9 @@ function editGrade(student) {
 function openAddDialog() {
   name.value = ''
   group.value = ''
+  status.value = 'Активен'
+  leaveEnd.value = ''
+  expulsionReason.value = ''
   draftGrade.value = null
   saveError.value = ''
   addDialogOpen.value = true
@@ -80,6 +86,9 @@ async function saveStudent() {
     name: name.value.trim(),
     group: group.value.trim(),
     grade: Number(draftGrade.value),
+    status: status.value,
+    leaveEnd: status.value === 'Академический отпуск' ? leaveEnd.value : null,
+    expulsionReason: status.value === 'Отчислен' ? expulsionReason.value.trim() : null,
     addedAt: new Date().toISOString().slice(0, 10),
   })
 
@@ -190,6 +199,14 @@ function confirmRemoval(student) {
               outlined
               :rules="[(value) => !!value.trim() || 'Введите группу']"
             />
+            <q-select v-model="status" label="Статус" outlined
+              :options="['Активен', 'Академический отпуск', 'Отчислен']" />
+            <q-input v-if="status === 'Академический отпуск'" v-model="leaveEnd"
+              type="date" label="Дата окончания отпуска" stack-label outlined
+              :rules="[value => !!value || 'Укажите дату окончания отпуска']" />
+            <q-input v-if="status === 'Отчислен'" v-model="expulsionReason"
+              label="Причина отчисления" outlined
+              :rules="[value => !!value.trim() || 'Укажите причину отчисления']" />
             <q-input
               v-model.number="draftGrade"
               type="number"

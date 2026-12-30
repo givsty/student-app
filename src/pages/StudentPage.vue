@@ -58,6 +58,9 @@ watch(
     <q-card v-if="student" flat bordered>
       <q-card-section>
         <h1 class="text-h5 q-mt-none q-mb-md">{{ student.name }}</h1>
+        <p>Статус: {{ student.status || 'Активен' }}</p>
+        <p v-if="student.leaveEnd">Окончание отпуска: {{ student.leaveEnd }}</p>
+        <p v-if="student.expulsionReason">Причина отчисления: {{ student.expulsionReason }}</p>
         <p>Оценка: {{ student.grade }}</p>
         <q-badge :color="passed ? 'positive' : 'negative'">
           {{ passed ? 'Сдал' : 'Не сдал' }}
