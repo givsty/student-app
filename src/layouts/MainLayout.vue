@@ -25,23 +25,20 @@
       bordered
     >
       <q-list>
-        <q-item-label
-          header
-        >
-          Essential Links
-        </q-item-label>
+        <q-item-label header>Страницы</q-item-label>
+        <q-item v-for="page in pages" :key="page.to" :to="page.to" exact>
+          <q-item-section avatar>
+            <q-icon :name="page.icon" />
+          </q-item-section>
+          <q-item-section>{{ page.label }}</q-item-section>
+        </q-item>
 
+        <q-item-label header>Ссылки Quasar</q-item-label>
         <EssentialLink
           v-for="link in linksList"
           :key="link.label"
           v-bind="link"
         />
-        <q-item to="/contacts" exact>
-          <q-item-section avatar>
-            <q-icon name="contacts" />
-          </q-item-section>
-          <q-item-section>Контакты</q-item-section>
-      </q-item>
       </q-list>
     </q-drawer>
 
@@ -54,6 +51,13 @@
 <script setup>
 import { ref } from 'vue'
 import EssentialLink from '@/components/EssentialLink.vue'
+
+const pages = [
+  { to: '/', label: 'Главная', icon: 'home' },
+  { to: '/students', label: 'Студенты', icon: 'school' },
+  { to: '/contacts', label: 'Контакты', icon: 'contacts' },
+  { to: '/second', label: 'Вторая страница', icon: 'article' }
+]
 
 const linksList = [
   {

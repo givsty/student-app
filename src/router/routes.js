@@ -6,6 +6,7 @@ const routes = [
       { path: '', component: () => import('@/pages/IndexPage.vue') },
       { path: 'second', component: () => import('@/pages/SecondPage.vue') },
       { path: 'contacts', component: () => import('@/pages/ContactPage.vue') },
+      { path: 'students', component: () => import('@/pages/StudentPage.vue') },
     ],
   },
 
