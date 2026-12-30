@@ -1,6 +1,6 @@
 import axios from 'axios'
 
 export const api = axios.create({
-  baseURL: import.meta.env?.DEV ? '/api' : 'http://localhost:3001',
+  baseURL: import.meta.env.API_URL,
   timeout: 5000,
 })

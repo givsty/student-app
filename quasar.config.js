@@ -3,10 +3,12 @@
 
 import { defineConfig } from '#q-app'
 
-export default defineConfig((/* ctx */) => {
+export default defineConfig((ctx) => {
+  const apiUrl = process.env.API_URL || (ctx.dev ? '/api' : 'http://localhost:3001')
+  const apiOrigin = apiUrl.startsWith('/') ? "'self'" : new URL(apiUrl).origin
   return {
     // https://v2.quasar.dev/quasar-cli-vite/prefetch-feature
-    // preFetch: true,
+    htmlVariables: { apiOrigin },
 
     // app boot file (/src/boot)
     // --> boot files are part of "main.js"
@@ -45,7 +47,8 @@ export default defineConfig((/* ctx */) => {
       vueRouterMode: 'hash', // available values: 'hash', 'history'
       // vueRouterBase,
 
-      // publicPath: '/',
+      publicPath: '/',
+      defineEnv: { API_URL: apiUrl },
       // define: {},
       // defineEnv: {}
       // ignorePublicFolder: true,
